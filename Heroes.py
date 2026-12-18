@@ -141,10 +141,10 @@ class Dwarf(Character):
         atck = random.randint(1,3)
         if atck == 1:
             print("Дворф выкопался за спиной и нанес критический удар")
-            target.take_damage(self._dmg() * 1.5)
+            target.take_damage(self.dmg() * 1.5)
         else:
             print("Дворф бьёт со всей силы")
-            target.take_damage(self._dmg())
+            target.take_damage(self.dmg())
     def take_damage(self, damage):
         print("Дворф крепко держит удар! -5 входящего урона")
         super().take_damage(damage - 5)
@@ -345,7 +345,7 @@ class Werewolf(Character):
         if rnd == 1 and self.bleed == False:
             self.bleed = True
             print("Оборотень оставляет кровоточащую рану!")
-        if rnd == 1 and self.bleed == True:
+        elif rnd == 1 and self.bleed == True:
             target.take_damage(15)
             print("Оборотень усиливает кровотечение! -15 HP")
             self.bleed = False
