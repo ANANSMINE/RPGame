@@ -30,7 +30,7 @@ class Inventory:
         if 1 <= ind <= len(self._items):
             item = self._items[ind - 1]
 
-            if item.name == "Зелье исцеления":
+            if item.name == "Зелье лечения":
                 if character.get_hp() >= character.mhp():
                     print("Здоровье уже максимальное!")
                     return False

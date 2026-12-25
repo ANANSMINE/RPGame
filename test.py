@@ -2,6 +2,8 @@ import unittest
 from unittest.mock import Mock, patch
 
 from Heroes import Character, Warrior, Mag, Elf, Undead, Troll, Werewolf, Skeleton
+from shop import Magazine
+from Coridors import PCor
 
 class TestCh(unittest.TestCase):
     def setUp(self):
@@ -236,3 +238,14 @@ class TestSkeleton(unittest.TestCase):
     def test_skeletonDEFEAT(self, _):
         self.skeleton.take_damage(100)
         self.assertEqual(self.skeleton.get_hp(), 0)
+
+class testShop(unittest.TestCase):
+    def setUp(self):
+        self.hero = Character("Игрок", 100, 100, 2)
+        hero.add_money(1000)
+
+        self.mag = Magazine(self.hero)
+    @patch("Magazine.buy", return_value=1)
+    def test_kredit(self,mock_buy):
+        self.assertEqual(self.hero.get_money(), 950)
+        mock_buy.assert_called_once()

@@ -1,53 +1,48 @@
 import random
 import time
-from Func import Inventory, Potion, Rock
-from Heroes import Goblin, Warrior
-chanceEnemy = 30
-chancePotion = 70
-chanceRock = 100
+from Func import Potion, Rock
+from Heroes import Goblin
 
 class PCor:
-    def __init__(self):
-        pass
+    def __init__(self, game):
+        self.game = game
+        self.chanceEnemy = 30
+        self.chancePotion = 70
     def randCor(self):
         g = random.randint(1, 100)
-        global chanceRock
-        global chanceEnemy
-        global chancePotion
         print("Вы сходили и нашли...")
         time.sleep(1.5)
-        if g <= chanceEnemy:
+        if g <= self.chanceEnemy:
             print("ГОБЛИНА")
             goblin = Goblin("Гоблин")
-            if not self.start(goblin):
+            if not self.game.fight(goblin):
                 return
-            print("Вы отдыхаете и идёте дальше..")
-            time.sleep(1.5)
-            Warrior.respow()
-        elif g < chancePotion and g > chanceEnemy:
-            player_inv = Inventory()
+        elif g < self.chancePotion and g > self.chanceEnemy:
             print("ЗЕЛЬЕ")
-            chanceEnemy = min(90, chanceEnemy + 20)
-            player_inv.additem(Potion())
-        elif g < chanceRock and g > chancePotion:
-            player_inv = Inventory()
-            print("КАМЕНЬ")
-            chanceEnemy = min(90, chanceEnemy + 20)
-            player_inv.additem(Rock())
+            chanceEnemy = min(90, self.chanceEnemy + 20)
+            self.game.inventory.additem(Potion())
+            return
+        else:
+            print("КАМЕНЬ(я не дам...)")
+            self.game.inventory.additem(Rock())
+            chanceEnemy = min(90, self.chanceEnemy + 20)
+            return
     def directlyGo(self):
         cor = random.randint(1,2)
+        print("На пути вам попалась огромная гора с длинным туннелем...")
+        print("Что вы сделаете?")
         if cor == 1:
-            print("На пути вам попалась огромная гора с длинным туннелем...")
-            print("Что вы сделаете?")
             print("1. Пойду вперед")
             print("2. Поискать вещи возле коридора")
         elif cor == 2:
-            print("На пути вам попалась огромная гора с длинным туннелем...")
-            print("Что вы сделаете?")
             print("1. Пойду направо")
             print("2. Пойду налево")
         while True:
-            choose = int(input())
+            try:
+                choose = int(input())
+            except:
+                print("А вот нечего было сломать пытаться")
+                break
             if choose > 2:
                 print("Только 2, больше не дано")
                 return
@@ -59,6 +54,6 @@ class PCor:
                 if randcoridor == 1:
                     print("Вы просто прошли направо, ничего необычного")
                 elif randcoridor == 2:
-                    PCor.randCor()
+                    self.randCor()
             elif choose == 2:
-                PCor.randCor()
+                self.randCor()

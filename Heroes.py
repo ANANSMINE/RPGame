@@ -1,9 +1,5 @@
 import random, time, json, requests
 from abc import abstractmethod
-from token import FSTRING_END
-
-from requests.compat import has_simplejson
-
 isRockUsed = False
 count = 3
 class Character:
@@ -14,6 +10,14 @@ class Character:
         self._dmg = dmg
         self._level = 1
         self._xp = 0
+        self._money = 0
+        self._chargedAtk = 1
+    def add_money(self, kolvo):
+        self._money += kolvo
+    def add_charg_atk(self,kolichestvo):
+        self._chargedAtk += kolichestvo
+    def kredit(self, kolichestvo):
+        self._money -= kolichestvo
     def name(self):
         return (self._name)
     def get_hp(self):
@@ -54,8 +58,12 @@ class Character:
                 self._dmg += 10
             if count == 0:
                 self._dmg -= 10
-
-
+    def up_dmg_alw(self,kolichestvo):
+        self._dmg += kolichestvo
+    def monetka(self,kolvo):
+        self._money += kolvo
+    def get_money(self):
+        return self._money
     def lvlup(self, amount):
         self._xp += amount
         print(f"Вы получили {amount} XP. Всего опыта: {self._xp}")
@@ -78,28 +86,36 @@ class Character:
 
 class Warrior(Character):
     def __init__(self, name):
-        self.counter = 1
         super().__init__(name, hp=120, mhp=120, dmg=20)
         self._level = 1
         self._xp = 0
+        self.isDiSword = False
+    def isSword(self):
+        self.isDiSword = True
     def attack(self, target, attack=1):
         if attack == 1:
-            target.take_damage(20)
+            target.take_damage(self.dmg())
             print(f"{self._name} наносит обычный удар мечом...")
             time.sleep(0.5)
-        elif attack == 2 and self.counter == 1:
-            self.delpow()
+        elif attack == 2 and self._chargedAtk > 0:
+            self._chargedAtk -= 1
             if hasattr(target, "break_armor"):
                 target.break_armor()
-            target.take_damage(35)
+            target.take_damage(self.dmg() + 15)
             print(f"{self._name} наносит удар зачарованным мечом...")
             time.sleep(1)
-            print(f"{self._name} меч на время теряет свои чары...(перезаряжается в начале боя)")
-
+            if self._chargedAtk == 1:
+                print("Меч восстановил свои силы, но лишь на 1 раз...")
+            elif self._chargedAtk == 0:
+                print(f"{self._name} меч на время теряет свои чары...(перезаряжается в начале боя)")
+        elif attack == 2 and self._chargedAtk == 0:
+            print("Атаки иссякли...")
+            return
     def respow(self):
-        self.counter = 1
-    def delpow(self):
-        self.counter = 0
+        if self.isDiSword:
+            self._chargedAtk = 2
+        else:
+            self._chargedAtk = 1
     def take_damage(self, damage):
         super().take_damage(damage)
 
@@ -113,17 +129,21 @@ class Mag(Character):
         return self._mana
     def attack(self, target, attack=1):
         if attack == 1:
-            target.take_damage(15)
+            target.take_damage(self.dmg())
             print(f"{self._name} маны нету... удар палкой!")
             time.sleep(0.5)
         elif attack == 2 and self._mana > 30:
             self._mana -= 30
-            target.take_damage(40)
+            target.take_damage(self.dmg() + 25)
             print(f"{self._name} кастует фаерболл...")
             time.sleep(1)
             print(f"Успешно! -30 маны")
+        elif attack == 2:
+            print("Не хватает маны!")
     def take_damage(self, damage):
         super().take_damage(damage)
+    def add_mana(self, kolichestvo):
+        self._mana += kolichestvo
 
 class Elf(Character):
     def __init__(self, name):
@@ -180,7 +200,7 @@ class OrcPl(Character):
     def __init__(self, name):
         super().__init__(name, hp=130, mhp=130, dmg=20)
 
-    def attack(self, target):
+    def attack(self, target, attack=1):
         dmg = random.randint(1,10)
         damage = self._dmg + dmg
         target.take_damage(damage)
@@ -191,22 +211,30 @@ class Goblin(Character):
     def __init__(self, name):
         super().__init__(name, hp=60, mhp=60, dmg=10)
         self._xp = 40
+        self._money = 1
     def attack(self, target, inventory=None):
         atkc = random.randint(1, 6)
-        if atkc == 5:
+        if  atkc ==  1 or atkc == 2 or atkc == 3 or atkc == 4 or atkc == 6:
             print("Гоблин замахивается и бьёт.. -10 хп")
             target.take_damage(self.dmg())
             time.sleep(0.5)
-        elif atkc ==  1 or atkc == 2 or atkc == 3 or atkc == 4 or atkc == 6:
+        elif atkc == 5:
             target.take_damage(self.dmg())
             print("Гоблин изворотился и украл Ваше зелье вместе с 10-ю хп! Будьте осторожнее...")
             if inventory is not None:
                 inventory.remove_potion()
             time.sleep(1)
+    def give_money(self, target):
+        target.add_money(self._money)
+        print(f"С монстра посыпались монетки. +{self._money}M")
+
+
 class Orc(Character):
     def __init__(self, name):
         super().__init__(name, hp=100, mhp=100, dmg=15)
         self._xp = 70
+        self._money = 2
+
     def attack(self, target,attack=1):
         atck = random.randint(1, 5)
         if atck == 1 or atck == 2 or atck == 3:
@@ -218,10 +246,16 @@ class Orc(Character):
         elif atck == 5:
             print("Орк промахивается и вы лишь подлетаете! - 10 хп")
             target.take_damage(self.dmg() - 5)
+    def give_money(self, target):
+        target.add_money(self._money)
+        print(f"С монстра посыпались монетки. +{self._money}M")
+
 class Vampire(Character):
     def __init__(self, name):
         super().__init__(name, hp=120, mhp=120,dmg=5)
         self._xp = 135
+        self._money = 4
+
     def attack(self, target,attack=1):
         atck = random.randint(1, 5)
         if atck == 1 or atck == 2 or atck == 3:
@@ -233,11 +267,17 @@ class Vampire(Character):
         elif atck == 5:
             print("Вампир натравляет на вас летучих мышей! Еще больнее! -15 хп")
             target.take_damage(self.dmg() + 10)
+    def give_money(self, target):
+        target.add_money(self._money)
+        print(f"С монстра посыпались монетки. +{self._money}M")
+
 class Vibecoder(Character):
     def __init__(self, name, model="qwen2.5:14b"):
         super().__init__(name, hp=50, mhp=50,dmg=20)
         self._xp = 90
         self._model = model
+        self._money = 5
+
     def attack(self, target,attack=1):
         atck = random.randint(1,3)
         prompt = (
@@ -247,11 +287,11 @@ class Vibecoder(Character):
             f"т.е если {atck} = 1, то враг наносит урон,если {atck} = 2 или 3, то не наносит."
         )
         schema = {
-            "type": "object", #ключ - значение
+            "type": "object",
             "properties": {
-                "phrase": {"type": "string"}, #Реплика - строк
+                "phrase": {"type": "string"},
             },
-            "required": ["phrase"] # - оба обязательны
+            "required": ["phrase"]
         }
 
         try:
@@ -260,7 +300,7 @@ class Vibecoder(Character):
                 json={
                     "model": self._model,
                     "prompt": prompt,
-                    "stream": False, # - ответ целиком
+                    "stream": False,
                     "format": schema,
                     "options": {
                         "temperature": 0.8
@@ -282,12 +322,16 @@ class Vibecoder(Character):
         except Exception:
             print("Модель не запущена")
             pass
+    def give_money(self, target):
+        target.add_money(self._money)
+        print(f"С монстра посыпались монетки. +{self._money}M")
 
 class Skeleton(Character):
     def __init__(self, name):
         super().__init__(name, hp=75, mhp=75, dmg=12)
         self._xp = 50
         self.dodge = False
+        self._money = 7
 
     def attack(self, target,attack=1):
         atck = random.randint(1, 4)
@@ -305,12 +349,16 @@ class Skeleton(Character):
         else:
             super().take_damage(damage)
             return
+    def give_money(self, target):
+        target.add_money(self._money)
+        print(f"С монстра посыпались монетки. +{self._money}M")
 
 class Troll(Character):
     def __init__(self, name):
         super().__init__(name, hp=180, mhp=180, dmg=20)
         self._xp = 110
         self.regen_used = False
+        self._money = 10
 
     def attack(self, target,attack=1):
         if self._hp <= 60:
@@ -327,6 +375,9 @@ class Troll(Character):
             damage = self.dmg()
 
         target.take_damage(damage)
+    def give_money(self, target):
+        target.add_money(self._money)
+        print(f"С монстра посыпались монетки. +{self._money}M")
 
 class Werewolf(Character):
     def __init__(self, name):
@@ -334,7 +385,7 @@ class Werewolf(Character):
         self._xp = 100
         self.bleed = False
         self.moon = random.choice([True, False])
-
+        self._money = 25
     def attack(self, target,attack=1):
         damage = self.dmg()
         rnd = random.randint(1,4)
@@ -349,6 +400,10 @@ class Werewolf(Character):
             target.take_damage(15)
             print("Оборотень усиливает кровотечение! -15 HP")
             self.bleed = False
+    def give_money(self, target):
+        target.add_money(self._money)
+        print(f"С монстра посыпались монетки. +{self._money}M")
+
 class Dragon(Character):
     def __init__(self, name):
         super().__init__(name, hp=250, mhp=250, dmg=25)
@@ -356,6 +411,7 @@ class Dragon(Character):
         self.armor = True
         self.fire_counter = 0
         self.armcnt = 3
+        self._money = 50
     def attack(self, target,attack=1):
         atck = random.randint(1, 5)
 
@@ -386,3 +442,6 @@ class Dragon(Character):
                 self.break_armor()
 
         super().take_damage(damage)
+    def give_money(self, target):
+        target.add_money(self._money)
+        print(f"С монстра посыпались монетки. +{self._money}M")

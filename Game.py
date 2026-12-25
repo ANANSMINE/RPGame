@@ -1,12 +1,58 @@
 import time, random
-from Heroes import Mag, Goblin, Orc, Vampire, Vibecoder, Skeleton, Troll, Werewolf, Dragon
-from Func import Potion
+from Heroes import Goblin, Orc, Vampire, Vibecoder, Skeleton, Troll, Werewolf, Dragon, Mag, Warrior, Elf, Dwarf, Demon, Undead, OrcPl
+from Func import Inventory, Potion
+from shop import Magazine
+from Coridors import PCor
+
+def create_hero():
+    while True:
+        choose = input("Здравствуй, путник, выбери желаемый класс:\n"
+                       "1. Воин\n"
+                       "2. Маг\n"
+                       "3. Эльф\n"
+                       "4. Дварф\n"
+                       "5. Демон\n"
+                       "6. Зомби\n"
+                       "7. Орк\n")
+        heroes = {
+                       "1": Warrior, "Воин": Warrior,
+                       "2": Mag, "Маг": Mag,
+                       "3": Elf, "Эльф": Elf,
+                       "4": Dwarf, "Дварф": Dwarf,
+                       "5": Demon, "Демон": Demon,
+                       "6": Undead, "Зомби": Undead,
+                       "7": OrcPl, "Орк": OrcPl
+        }
+        if choose in heroes:
+            break
+        print("Не удалось!")
+
+    print("Следующий шаг...")
+    time.sleep(1)
+    name = input("Как кликать тебя, о герой ")
+    print("Принято...")
+    time.sleep(1)
+    print("Добро пожаловать, путник...")
+    print("Перед Вами открываются врата...")
+    time.sleep(1)
+    return heroes[choose](name)
+
+
+def create_game():
+    hero = create_hero()
+    inventory = Inventory()
+    inventory.additem(Potion())
+    inventory.additem(Potion())
+    return Game(hero, inventory)
+
 
 class Game:
     def __init__(self, hero, inventory):
         self.hero = hero
         self.inventory = inventory
+
     def start(self, enemy):
+        print(self.hero)
         print(f"Бой начинается! {self.hero.name()} против {enemy.name()}!")
         while self.hero.is_alive() and enemy.is_alive():
             print(f"Ваше HP: {self.hero.get_hp()}/{self.hero.mhp()} | HP Врага {enemy.get_hp()}/{enemy.mhp()}")
@@ -63,95 +109,56 @@ class Game:
                 print("Вы погибли.. Как досадно! Игра окончена!")
                 return False
         return True
-    def play(self):
-        def Vampi():
-            Vampir = Vampire("Вампир")
-            if not self.start(Vampir):
-                return
-            print("Вы отдыхаете и идёте дальше.. Но тут замечаете нового противника..!")
-            time.sleep(1.5)
-            if hasattr(self.hero, "respow"):
-                self.hero.respow()
-        def Orci():
-            Orcc = Orc("Орк")
-            if not self.start(Orcc):
-                return
-            print("Вы отдыхаете и идёте дальше.. Но тут замечаете нового противника..!")
-            time.sleep(1.5)
-            if hasattr(self.hero, "respow"):
-                self.hero.respow()
-        def gobi():
-            goblin = Goblin("Гоблин")
-            if not self.start(goblin):
-                return
-            print("Вы отдыхаете и идёте дальше.. Но тут замечаете нового противника..!")
-            time.sleep(1.5)
-            if hasattr(self.hero, "respow"):
-                self.hero.respow()
-        def Vibi():
-            vib = Vibecoder("Вайбкодер")
-            if not self.start(vib):
-                return
-            print("Вы отдыхаете и идёте дальше.. Но тут замечаете нового противника..!")
-            time.sleep(1.5)
-            if hasattr(self.hero, "respow"):
-                self.hero.respow()
-        def Skeli():
-            skel = Skeleton("Скелет")
-            if not self.start(skel):
-                return
-            print("Вы отдыхаете и идёте дальше.. Но тут замечаете нового противника..!")
-            time.sleep(1.5)
-            if hasattr(self.hero, "respow"):
-                self.hero.respow()
-        def Troli():
-            tro = Troll("Тролль")
-            if not self.start(tro):
-                return
-            print("Вы отдыхаете и идёте дальше.. Но тут замечаете нового противника..!")
-            time.sleep(1.5)
-            if hasattr(self.hero, "respow"):
-                self.hero.respow()
-        def Wolfi():
-            Wol = Werewolf("Оборотень")
-            if not self.start(Wol):
-                return
-            print("Вы отдыхаете и идёте дальше.. Но тут замечаете нового противника..!")
-            time.sleep(1.5)
-            if hasattr(self.hero, "respow"):
-                self.hero.respow()
-        def Dragi():
-            Drag = Dragon("Дракон")
-            if not self.start(Drag):
-                return
-            print("")
-            time.sleep(1.5)
-            if hasattr(self.hero, "respow"):
-                self.hero.respow()
 
-        for i in range(0, 11):
-            enemyChance = random.randint(1, 8)
-            if enemyChance == 1 and self.hero.get_lvl() >= 1:
-                gobi()
-            elif enemyChance == 2 and self.hero.get_lvl() >= 1:
-                Skeli()
-            elif enemyChance == 3 and self.hero.get_lvl() >= 2:
-                Orci()
-            elif enemyChance == 4 and self.hero.get_lvl() >= 3:
-                Vibi()
-            elif enemyChance == 5 and self.hero.get_lvl() >= 3:
-                Vampi()
-            elif enemyChance == 6 and self.hero.get_lvl() >= 4:
-                Wolfi()
-            elif enemyChance == 7 and self.hero.get_lvl() >= 4:
-                Troli()
-            elif enemyChance == 8 and self.hero.get_lvl() >= 6 and i == 10:
-                Dragi()
-        print("Поздравляю! Вы полностью прошли арену и победили всех монстров!")
+    def fight(self, enemy):
+        if not self.start(enemy):
+            return False
+        enemy.give_money(self.hero)
+        print("Вы отдыхаете и идёте дальше..")
+        time.sleep(1.5)
+        if hasattr(self.hero, "respow"):
+            self.hero.respow()
+        return True
+
+    def play(self):
+        shop = Magazine(self.hero)
+        cor = PCor(self)
+        for i in range(21):
+            chance = random.randint(1, 11)
+            lvl = self.hero.get_lvl()
+
+            if chance == 1:
+                self.fight(Goblin("Гоблин"))
+            elif chance == 2:
+                self.fight(Skeleton("Скелет"))
+            elif chance == 3 and lvl >= 2:
+                self.fight(Orc("Орк"))
+            elif chance == 4 and lvl >= 3:
+                self.fight(Vibecoder("Вайбкодер"))
+            elif chance == 5 and lvl >= 3:
+                self.fight(Vampire("Вампир"))
+            elif chance == 6 and lvl >= 4:
+                self.fight(Werewolf("Оборотень"))
+            elif chance == 7 and lvl >= 4:
+                self.fight(Troll("Тролль"))
+            elif chance == 8 and lvl >= 6:
+                self.fight(Dragon("Дракон"))
+            elif chance == 9:
+                shop.spawnShop()
+            elif chance == 10:
+                cor.randCor()
+            elif chance == 11:
+                cor.directlyGo()
+
+            if not self.hero.is_alive():
+                return
+
+        print("Поздравляю! Вы полностью прошли арену!")
         print(f"Финальные характеристики героя {self.hero.name()}:")
-        print(f"Уровень: {self.hero._level}")
+        print(f"Уровень: {self.hero.get_lvl()}")
         print(f"HP: {self.hero.get_hp()}/{self.hero.mhp()}")
         print(f"Урон: {self.hero.dmg()}")
+
     def explore(self):
         print("Вы увидели зелье, подвешенное к потолку...")
         time.sleep(1)
